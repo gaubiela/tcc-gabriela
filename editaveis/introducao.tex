@@ -47,13 +47,13 @@ um experimento fatorial controlado, no qual o tipo e a severidade do drift
 são conhecidos por injeção em dados sintéticos e o detector é fixo em todas
 as condições, de modo a isolar a estratégia de resposta como variável de
 interesse. Como desdobramento exploratório, investiga-se ainda se os padrões
-observados permitem esboçar uma orientação preliminar que relacione sinais
-observáveis em produção, tais como a magnitude da divergência calculada pelo
-detector, usada como proxy de severidade, a velocidade com que essa
-divergência varia, indicativa do padrão temporal, e a semelhança entre a
-distribuição atual e distribuições históricas, indício de recorrência, a
-estratégias de retreinamento recomendadas, de modo a orientar decisões
-futuras em pipelines de MLOps (Machine Learning Operations).
+observados permitem esboçar uma orientação preliminar que associe sinais
+observáveis em produção a estratégias de retreinamento recomendadas, de modo
+a orientar decisões em pipelines de MLOps (Machine Learning Operations). Os
+sinais considerados são a magnitude da divergência calculada pelo detector,
+usada como aproximação da severidade; a velocidade com que essa divergência
+varia, indicativa do padrão temporal; e a semelhança entre a distribuição
+atual e distribuições históricas, indício de recorrência.
 
 \section*{Objetivos}
 
@@ -98,14 +98,14 @@ No experimento fatorial, a janela deslizante, retreinada em cadência fixa,
 foi a estratégia de maior acurácia em 29 das 36 combinações de tipo,
 severidade e classificador, com grande vantagem sob drift gradual e
 incremental. As análises complementares mostram, porém, que essa vantagem
-decorre em boa parte de a janela retreinar cerca de quatro vezes mais que as
-estratégias acionadas por detecção e de não depender do detector, que deixou
-de sinalizar cerca de um terço das transições lentas: com o mesmo número de
-retreinamentos, o reset completo foi mais eficaz sob drift abrupto e
-recorrente, e a janela, sob drift gradual e incremental; com rótulos
-atrasados, a reativação de modelos históricos passou a ser a mais eficaz sob
-drift recorrente; e, sob drift puramente virtual, o retreinamento
-incremental obteve o melhor desempenho. Os sinais observáveis do detector
+decorre em boa parte de dois fatores: a janela retreina cerca de quatro
+vezes mais que as estratégias acionadas por detecção e não depende do
+detector, que deixou de sinalizar cerca de um terço das transições lentas.
+Com o mesmo número de retreinamentos, o reset completo foi mais eficaz sob
+drift abrupto e recorrente, e a janela, sob drift gradual e incremental. Com
+rótulos atrasados, a reativação de modelos históricos passou a ser a mais
+eficaz sob drift recorrente, e, sob drift puramente virtual, o
+retreinamento incremental obteve o melhor desempenho. Os sinais observáveis do detector
 estimaram bem a severidade, a velocidade e a recorrência do drift, mas a
 orientação construída a partir deles não superou, em acurácia, a política
 fixa de sempre usar a janela deslizante.

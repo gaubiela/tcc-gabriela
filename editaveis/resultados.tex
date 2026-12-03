@@ -24,8 +24,12 @@ cresce com a severidade, de 60\% na severidade baixa para 82\% na média e
 incremental, contra 83\% no abrupto e 78\% no recorrente. Nos padrões
 abrupto e recorrente, toda detecção ocorre no próprio bloco da mudança; nos
 padrões gradual e incremental, a detecção ocorre em média entre 0,7 e 4
-blocos após o início da transição, isto é, ainda durante ela. Antes do
-drift, o detector produziu 0,028 falso alarme por bloco.
+blocos após o início da transição, isto é, ainda durante ela. No padrão
+recorrente, a taxa na severidade alta (0,767) ficou abaixo da média (0,900);
+como cada nível tem 30 transições recorrentes, a diferença corresponde a
+quatro transições e é compatível com variação amostral. Antes do drift, o
+detector produziu 0,028 falso alarme por bloco, o que equivale a cerca de
+0,4 por stream, a unidade usada na Tabela~\ref{tab:deteccao}.
 
 \input{tabelas/tab_deteccao}
 
@@ -43,6 +47,7 @@ $\theta = 0{,}073$.
 para cada nível de severidade real (linhas tracejadas) e para duas amostras
 sem drift. Barras: desvio-padrão em 60 sorteios.}
 \label{fig:convergencia}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 \section{Eficácia das Estratégias}
@@ -60,11 +65,12 @@ Apêndice~\ref{ap:tabelas}, trazem os mesmos valores por classificador.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figuras/resultados/fig_heatmap_eficacia.pdf}
+\includegraphics[height=0.82\textheight,keepaspectratio]{figuras/resultados/fig_heatmap_eficacia.pdf}
 \caption{Acurácia prequential pós-drift média por estratégia, tipo e
 severidade, para cada classificador. Em negrito, a melhor estratégia de
 cada linha, excluído o controle.}
 \label{fig:heatmap}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 A janela deslizante teve a maior acurácia média em 29 das 36 combinações.
@@ -73,8 +79,8 @@ e o drift recorrente de severidade média, nos quais o reset completo teve a
 maior média para os três classificadores; além disso, com o XGBoost, o
 retreinamento incremental teve a maior média sob drift recorrente de
 severidade baixa, 0,001 acima da janela. Em todas as exceções, as diferenças
-em relação à janela são pequenas, de no máximo 0,018, e nem todas se repetem
-entre as repetições (Tabela~\ref{tab:reset-vs-janela}). No drift abrupto de
+em relação à janela são pequenas, de no máximo 0,018, e nem todas se mantêm
+de uma repetição para outra (Tabela~\ref{tab:reset-vs-janela}). No drift abrupto de
 severidade alta, a vantagem do reset é pequena (0,011 em média), mas
 consistente: ele superou a janela em 9 das 10 repetições, com $p < 0{,}05$
 para cada classificador. No drift recorrente de severidade média, ao
@@ -96,9 +102,8 @@ abrupto, o reset, a reativação e a janela recuperam o desempenho em poucos
 blocos. Sob drift gradual e incremental, as estratégias reativas retreinam
 assim que o HDDDM sinaliza a mudança, ainda no início da transição; o modelo
 resultante é treinado sobre uma distribuição intermediária e, como o
-detector costuma disparar uma única vez durante a transição (em 31 das 42
-streams lentas com alguma detecção nesse intervalo, contando todas as
-detecções, e não apenas a primeira de cada episódio), esse modelo permanece em
+detector costuma disparar uma única vez durante a transição (em cerca de três
+quartos das streams lentas em que houve detecção), esse modelo permanece em
 uso depois que a transição termina. A
 janela deslizante, por retreinar em cadência fixa, acompanha a transição até
 o fim.
@@ -127,6 +132,7 @@ concentram-se nas severidades baixa e média: deixaram de ser detectadas
 cada classificador e tipo de drift. A faixa cinza marca a janela de
 transição dos padrões gradual e incremental.}
 \label{fig:curvas}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 Sob drift recorrente, a reativação de modelos históricos não superou o reset
@@ -152,10 +158,11 @@ todos os níveis, e sua desvantagem cresceu com a severidade.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/resultados/fig_ganho_recuperacao_custo.pdf}
-\caption{Ganho médio de acurácia sobre o controle por severidade (esquerda),
+\caption{Ganho médio de acurácia sobre o controle por severidade (a),
 tempo médio de recuperação por tipo de drift, com censura no fim de cada
-segmento (centro), e taxa média de acionamento por estratégia (direita).}
+segmento (b), e taxa média de acionamento por estratégia (c).}
 \label{fig:ganho}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 \subsection{Efeito do classificador}
@@ -228,7 +235,7 @@ retreinamento incremental recuperou em 32,0\%.
 
 A reativação teve o menor custo entre as estratégias reativas, com 1,2
 treinos e 1,0 reativação por stream. Das reativações, no entanto, 0,8 por
-stream ocorreram após alarmes falsos, quando o modelo escolhido era o
+stream ocorreram após falsos alarmes, quando o modelo escolhido era o
 próprio modelo em uso e nenhuma troca de fato aconteceu; as reativações
 efetivas concentraram-se nos retornos do padrão recorrente.
 
@@ -278,7 +285,7 @@ detector.
 
 \subsection{Tamanho da janela de treino}
 
-Aumentar a janela de treino dos treinos do zero não alterou a vantagem da
+Aumentar a janela usada nos treinos do zero não alterou a vantagem da
 janela deslizante (Tabela~\ref{tab:janela-treino}). Com quatro blocos, a
 janela foi a melhor estratégia em 34 das 36 combinações; com oito, em 33. As
 estratégias acionadas por detecção, ao contrário, pioraram com janelas
@@ -342,6 +349,7 @@ drift, para a janela deslizante com cadências de 2 a 16 blocos e para o reset
 completo e a reativação com $\gamma$ de 1,5 a 2,5 (análise de sensibilidade,
 cinco repetições).}
 \label{fig:orcamento}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 \input{tabelas/tab_orcamento}
@@ -409,6 +417,7 @@ severidade real (esquerda), velocidade da divergência por tipo de drift
 (centro) e distância ao repositório nas transições para estados novos e nos
 retornos a estados já vistos (direita).}
 \label{fig:sinais}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 A severidade observada, medida no patamar após a detecção, acompanhou a

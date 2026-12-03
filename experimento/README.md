@@ -28,7 +28,7 @@ Os resultados do texto foram obtidos com Python 3.13 e as versões listadas em `
 !pip install -r https://raw.githubusercontent.com/gaubiela/tcc-gabriela/v1.0/experimento/requirements.txt
 ```
 
-e reinicie o ambiente de execução. A ANOVA em parcelas subdivididas (Tabela 8 do texto) é gerada na Seção 7.1 do notebook; as reanálises (streams lentas, reset × janela e ANOVA sem o controle), na Seção 13.
+e reinicie o ambiente de execução. A ANOVA em parcelas subdivididas (Tabela 8 do texto) é gerada na Seção 7.1 do notebook; as reanálises (streams lentas, reset × janela e ANOVA sem o controle), na Seção 12.
 
 ## Dependências
 

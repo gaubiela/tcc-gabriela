@@ -1,19 +1,23 @@
 \chapter{Referencial Teórico}
 
 \section{Data Drift em Sistemas de Aprendizado de Máquina}
-Em um cenário onde modelos de aprendizado de máquina são cada vez mais
-incorporados a sistemas em produção, a confiabilidade de uma predição é
-definida através da estabilidade da relação estatística entre os dados de
-treinamento e os dados que o modelo enfrenta em operação. Dessa forma, para
-tratar essa questão o estudo de data drift atua como peça fundamental para
-compreender por que modelos validados com cuidado se degradam ao longo do
-tempo. Segundo \citeonline{gama2014}, o fenômeno consiste na mudança, ao
+Em um cenário em que modelos de aprendizado de máquina são cada vez mais
+incorporados a sistemas em produção, a confiabilidade de uma predição depende
+da estabilidade da relação estatística entre os dados de treinamento e os
+dados que o modelo enfrenta em operação. Por isso, o estudo do data drift é
+peça fundamental para compreender por que modelos validados com cuidado se
+degradam ao longo do tempo. Segundo \citeonline{gama2014}, o fenômeno consiste na mudança, ao
 longo do tempo, da distribuição conjunta entre os dados de entrada e a
 variável alvo. Assim, o problema central não é apenas a existência da
 mudança, mas o fato de que um modelo continua operando e produzindo saídas
-mesmo quando essa distribuição já não representa o presente.
+mesmo quando essa distribuição já não representa o presente. Na literatura, o termo data drift é usado ora
+nesse sentido amplo, ora apenas para mudanças na distribuição das entradas,
+$p(X)$, reservando-se concept drift para mudanças na relação entre entradas e
+rótulo; este trabalho adota o sentido amplo de \citeonline{gama2014},
+equivalente ao de concept drift, e trata essa distinção como a dimensão
+conceitual apresentada na Seção~\ref{sec:dimensoes}.
 
-No entanto, o desafio inerente a esse processo reside justamente no caráter
+No entanto, o desafio inerente a esse processo está no caráter
 silencioso da degradação. Conforme \citeonline{sculley2015} destacam,
 sistemas de aprendizado de máquina incorrem em uma forma de dívida técnica
 específica, que se acumula a partir de mudanças no mundo externo e é mais
@@ -30,9 +34,7 @@ que chegam uma a uma, ao longo do tempo. Nesse cenário, o objetivo não é
 treinar uma única vez sobre dados estáticos, mas manter o modelo válido
 sobre um fluxo potencialmente infinito e sujeito a mudanças.
 
-Diante disso, o desafio central da área reside em decidir como o sistema deve
-reagir quando uma mudança é identificada, uma vez que nenhuma estratégia de
-resposta se mostra ótima em todos os cenários. Formalmente, adota-se a
+Formalmente, adota-se a
 definição de \citeonline{gama2014}: dados dois instantes de tempo $t_0$ e
 $t_1$, e sendo $p_{t_0}(X, y)$ e $p_{t_1}(X, y)$ as distribuições conjuntas
 entre o vetor de atributos $X$ e o rótulo $y$ observadas em cada instante,
@@ -48,7 +50,7 @@ Seção~\ref{sec:deteccao}.
 
 \section{Dimensões de Caracterização do Drift}
 \label{sec:dimensoes}
-Compreendida a definição do fenômeno, o passo seguinte reside em caracterizar
+Compreendida a definição do fenômeno, o passo seguinte é caracterizar
 de que forma uma mudança se manifesta, uma vez que essa caracterização é o
 que deveria orientar a escolha da resposta. Da literatura emergem quatro
 dimensões relativamente independentes, e reconhecê-las é essencial porque um
@@ -86,16 +88,13 @@ atributos deixa de ser relevante, ou passa a ser relevante, para a tarefa de
 predição, podendo ocorrer simultaneamente ao drift de conceito tradicional.
 
 A quarta dimensão é quantitativa, e não descreve o que muda, mas o quanto
-muda. Conforme propõem \citeonline{wang2024quadcdd}, um episódio de drift
-pode ser caracterizado de forma mais completa por um quádruplo formado por
-seu início, fim, severidade e tipo, em vez de apenas pelo momento em que a
-mudança começa. \citeonline{wang2022elastic}, no mesmo estudo sobre
-boosting adaptativo já citado na introdução, relacionam a severidade do
-drift à taxa de convergência do modelo e mostram, por uma análise de limites
-de erro, que quanto maior a severidade, maior o erro do modelo sob drift; por
-isso, propõem ajustar a intensidade da adaptação a cada episódio, de modo que
-dois episódios do mesmo padrão temporal podem exigir respostas de intensidade
-distinta caso apresentem severidades diferentes.
+muda. É nela que se situa a caracterização de cada episódio por seu início,
+fim, severidade e tipo proposta por \citeonline{wang2024quadcdd}, e é dela que
+parte \citeonline{wang2022elastic} ao ajustar a intensidade da adaptação a
+cada episódio, depois de mostrar que a severidade se relaciona ao erro do
+modelo sob drift: dois episódios do mesmo padrão temporal podem, assim,
+exigir respostas de intensidade distinta caso apresentem severidades
+diferentes.
 
 A Tabela~\ref{tab:dimensoes} resume as quatro dimensões e os valores que cada
 uma pode assumir.
@@ -118,15 +117,16 @@ Quantitativa & Severidade (baixa, média, alta) & O quanto a distribuição
 muda, independentemente do tipo \\
 \bottomrule
 \end{tabular}
+\fonte{Elaborada pela autora.}
 \end{table}
 
-Diante da convergência dessas quatro dimensões, torna-se evidente por que
-caracterizar o tipo de drift é, na prática, mais difícil do que a
-formalização sugere. Conforme organizam \citeonline{lu2018}, a pesquisa da
-área divide-se em três componentes, a detecção de drift, que responde se a
-mudança ocorre, o entendimento de drift, que responde quando, como, onde e
-com que intensidade ela ocorre, e a adaptação ao drift. Ao comparar os
-detectores sob esse componente, observam que todos identificam quando a
+Como um mesmo episódio pode combinar as quatro dimensões, caracterizar o
+drift é, na prática, mais difícil do que a formalização sugere. Conforme
+organizam \citeonline{lu2018}, a pesquisa da área divide-se em três
+componentes: a detecção de drift, que responde se a mudança ocorre; o
+entendimento de drift, que responde quando, como, onde e com que
+intensidade ela ocorre; e a adaptação ao drift. Ao comparar os detectores
+sob o segundo componente, observam que todos identificam quando a
 mudança ocorre, que a maioria dos baseados em distribuição também estima sua
 severidade (como) por meio da estatística de teste, mas que poucos localizam
 onde ela ocorre. Esse panorama é central para este
@@ -143,10 +143,10 @@ complementar com drift puramente virtual (Seção~\ref{sec:complementares}).
 Estabelecidas as dimensões que caracterizam a mudança, a etapa de
 monitoramento é responsável por sinalizar quando ela ocorre. Conforme
 \citeonline{bayram2022}, as abordagens de detecção predominantes organizam-se
-em duas famílias, distinguidas pela natureza do sinal que monitoram: os
-baseados em distribuição, que comparam a distribuição estatística dos dados
-de um intervalo de referência com a de um intervalo mais recente, e os
-baseados em desempenho, que monitoram a taxa de erro do classificador ao
+em duas famílias, distinguidas pela natureza do sinal que monitoram: a dos
+detectores baseados em distribuição, que comparam a distribuição estatística
+dos dados de um intervalo de referência com a de um intervalo mais recente, e
+a dos detectores baseados em desempenho, que monitoram a taxa de erro do classificador ao
 longo do tempo. A principal vantagem da primeira família é não depender da
 disponibilidade imediata de rótulos verdadeiros, exigência que os métodos da
 segunda família fazem e que se torna pouco realista em cenários de produção
@@ -157,14 +157,13 @@ Este trabalho adota o HDDDM (Hellinger Distance Drift Detection Method)
 Hellinger, como detector fixo em todas as condições experimentais, de modo
 que a variável observada seja a estratégia de resposta, e não o mecanismo de
 detecção.
-A escolha entre as três variantes de detectores de distribuição avaliadas por
-\citeonline{rocha2026}, o HDDDM e os métodos JSDDM (Jensen-Shannon Drift
-Detection Method) e KSDDM (Kolmogorov-Smirnov Drift Detection Method),
-propostos naquele trabalho,
-fundamentadas respectivamente
-em distância de Hellinger, divergência de Jensen-Shannon e teste de
-Kolmogorov-Smirnov, não é arbitrária: apenas a distância de Hellinger admite
-forma fechada geral entre duas distribuições normais, o que permite calcular
+\citeonline{rocha2026} avalia três detectores baseados em distribuição: o
+HDDDM e os métodos JSDDM (Jensen-Shannon Drift Detection Method) e KSDDM
+(Kolmogorov-Smirnov Drift Detection Method), propostos naquele trabalho e
+fundamentados, respectivamente, na divergência de Jensen-Shannon e no teste
+de Kolmogorov-Smirnov. A escolha do HDDDM entre os três não é arbitrária:
+apenas a distância de Hellinger admite forma fechada geral entre duas
+distribuições normais, o que permite calcular
 a severidade real de cada episódio de drift injetado sem depender de
 estimação amostral, questão desenvolvida na Seção~\ref{sec:severidade}.
 Comparar um intervalo de referência contra um intervalo recente não é
@@ -183,7 +182,7 @@ exclusivamente sobre $p(X)$, o detector não distingue real drift de virtual
 drift \cite{gama2014}, o que mantém a dimensão conceitual do drift como uma
 característica latente neste desenho experimental, não estimável a partir do
 mecanismo de detecção adotado. O escopo deste trabalho reconhece esse limite
-e concentra-se nas dimensões temporal e de severidade, tratadas na Seção a
+e concentra-se nas dimensões temporal e de severidade, tratadas na seção a
 seguir como as variáveis efetivamente manipuláveis no experimento.
 
 \section{Operacionalização da Severidade}
@@ -245,6 +244,7 @@ Média & 0,4 & 2,02 \\
 Alta & 0,7 & 3,10 \\
 \bottomrule
 \end{tabular}
+\fonte{Elaborada pela autora.}
 \end{table}
 
 A severidade assim calculada é a \emph{severidade real}: um valor exato,
@@ -264,7 +264,7 @@ trabalho (Seção~\ref{sec:questoes}), e a segunda é o que estaria
 disponível em produção, onde a distribuição geradora nunca é conhecida;
 essa comparação fundamenta a questão derivada.
 
-Vale notar que essa escolha reforça a decisão pelo HDDDM como detector fixo:
+Essa escolha reforça a decisão pelo HDDDM como detector fixo:
 o KSDDM admite forma fechada equivalente para a estatística de
 Kolmogorov-Smirnov apenas sob a mesma suposição de variância igual, $D_{KS} =
 2\Phi(\Delta/2\sigma) - 1$, onde $\Phi$ é a função de distribuição acumulada
@@ -300,16 +300,17 @@ deslizante retreina em cadência fixa mesmo na ausência de drift, seu custo
 computacional acumulado ao longo de uma stream completa tende a ser maior
 que o do reset completo, cujo acionamento depende da taxa de detecção do
 HDDDM, o oposto do que uma comparação ingênua por evento sugeriria. O
-retreinamento incremental ajusta os parâmetros do modelo a cada novo lote de
-dados, sem descartar o conhecimento previamente adquirido, também acionado
-por detecção. A reativação de modelos históricos, quarta estratégia
+retreinamento incremental, também acionado por detecção, atualiza o modelo
+corrente com os dados mais recentes, sem descartar o conhecimento
+previamente adquirido. A reativação de modelos históricos, quarta estratégia
 considerada, inspira-se em abordagens voltadas ao drift recorrente, como a de
 \citeonline{sun2018}, que armazenam os classificadores de conceitos
 anteriores para reaproveitá-los quando um conceito reaparece. Ela mantém um
 repositório de modelos previamente descartados,
-associados cada um à distribuição sob a qual foram treinados, e reativa o
-candidato mais próximo da distribuição atual quando um sinal de recorrência
-é identificado. Esse sinal é definido pela mesma distância de Hellinger
+associados cada um à distribuição sob a qual foram treinados. A cada
+detecção, reativa o candidato mais próximo da distribuição atual quando um
+sinal de recorrência é identificado e, na ausência desse sinal, treina um
+novo modelo do zero, como o reset completo. Esse sinal é definido pela mesma distância de Hellinger
 usada pelo detector: a cada detecção, a distribuição atual é comparada
 contra a de cada modelo do repositório, e a recorrência é sinalizada quando
 a menor distância obtida cai abaixo de um limiar fixo; o modelo
@@ -326,7 +327,7 @@ critérios operacionais.
 \caption{Comparação operacional entre as estratégias de retreinamento e a
 condição de controle}
 \label{tab:estrategias}
-\begin{tabular}{p{2.8cm}p{2.6cm}p{2.8cm}p{2.8cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.1cm}}
 \toprule
 \textbf{Estratégia} & \textbf{Acionada por detecção?} & \textbf{Descarta
 conhecimento anterior?} & \textbf{Custo computacional acumulado} \\
@@ -335,11 +336,12 @@ Reset completo & Sim & Sim & Baixo a médio (depende da taxa de detecção) \\
 Janela deslizante & Não (cadência fixa) & Sim, a cada atualização & Alto
 (retreina mesmo sem drift) \\
 Retreinamento incremental & Sim & Não & Baixo \\
-Reativação de modelos históricos & Sim, com sinal de recorrência & Não
-(reaproveita modelo) & Baixo \\
+Reativação de modelos históricos & Sim & Não, se há recorrência (reaproveita
+o modelo); sim, caso contrário & Baixo \\
 Sem retreinamento (controle) & Não se aplica & Não se aplica & Nulo \\
 \bottomrule
 \end{tabular}
+\fonte{Elaborada pela autora.}
 \end{table}
 
 Entre os trabalhos revisados (Seção~\ref{sec:relacionados}), essas quatro
@@ -349,12 +351,12 @@ neste trabalho, sob condições controladas de tipo, severidade e
 classificador.
 
 No entanto, a eficácia de cada estratégia não é uniforme. Conforme demonstram
-\citeonline{rahmani2023} com dados reais, o desempenho do retreinamento depende
+\citeonline{rahmani2023}, com dados clínicos reais e drift simulado, o desempenho do retreinamento depende
 do tipo de drift enfrentado e da forma como os rótulos usados no retreinamento
 são obtidos: sob mudança de conceito, por exemplo, apenas o retreinamento com
 os dados integralmente rerrotulados superou o modelo sem atualização. Ainda
 assim, o retreinamento adequado superou o desempenho de um modelo sem
-atualização na maioria dos cenários testados. Diante disso, reforça-se a
+atualização na maioria dos cenários testados. Esses resultados reforçam a
 premissa central deste trabalho, de que a estratégia de resposta ao drift não
 deveria ser tratada como uma escolha única e fixa, mas condicionada às
 características da mudança e do modelo em uso.
@@ -367,31 +369,34 @@ a forma como o sistema reage ao drift. Conforme mostram
 dinâmica de atributos em streams, produz ganhos de acurácia distintos para
 diferentes classificadores (em média, 10,69\% para o k-vizinhos mais
 próximos, 6,23\% para o Naive Bayes e 4,42\% para a Hoeffding Adaptive
-Tree), e \citeonline{webb2016} observam que classificadores distintos
-respondem de formas distintas a um mesmo drift, o que motiva a investigação
-dessa interação a partir de modelos com mecânicas distintas.
+Tree), e \citeonline{webb2016} observam, em experimentos preliminares, que
+classificadores diferentes respondem de maneiras diferentes a um mesmo drift.
+Isso motiva investigar essa interação com modelos de mecânicas distintas.
 
 O Naive Bayes é um classificador probabilístico fundamentado no teorema de
 Bayes, sob a suposição de independência condicional entre os atributos dado o
-rótulo. Essa suposição torna o algoritmo leve e adequado a ambientes de
-stream, mas também potencialmente mais sensível a mudanças nas correlações
-entre atributos, já que o modelo assume, por construção, que essa correlação
-não existe.
+rótulo; em sua versão gaussiana, cada atributo contínuo é modelado por uma
+distribuição normal por classe \cite{john1995}. Essa suposição torna o
+algoritmo leve, e suas estatísticas podem ser atualizadas de forma
+incremental, o que o torna adequado a ambientes de stream.
 
-O Random Forest é um método de conjunto que combina múltiplas árvores de
-decisão, cada uma treinada sobre uma amostra distinta dos dados e sobre um
-subconjunto aleatório de atributos em cada divisão de nó. Conjuntos de classificadores para stream podem
+O Random Forest \cite{breiman2001} é um método de conjunto que combina
+múltiplas árvores de decisão, cada uma treinada sobre uma amostra distinta
+dos dados e sobre um subconjunto aleatório de atributos em cada divisão de
+nó. Conjuntos de classificadores para stream podem
 integrar algoritmos de detecção de drift e remover ou acrescentar membros
 seletivamente \cite{gomes2017}; no caso do Random Forest, a variante
 adaptativa ARF (Adaptive Random Forest) \cite{gomes2017arf} incorpora
 detectores de drift ao próprio conjunto de árvores, substituindo árvores
 obsoletas conforme o drift é identificado.
 
-O XGBoost (eXtreme Gradient Boosting), por fim, é um método de conjunto baseado em boosting, no qual cada
-nova árvore é treinada para corrigir os erros cometidos pelo conjunto já
-construído. Originalmente concebido para aprendizado em lote, sua inclusão em
-ambiente de stream requer uma adaptação que constrói novos membros do conjunto
-a partir de pequenos lotes de dados conforme estes se tornam disponíveis.
+O XGBoost (eXtreme Gradient Boosting) \cite{chen2016}, por fim, é um método
+de conjunto baseado em boosting, no qual cada nova árvore é treinada para
+corrigir os erros cometidos pelo conjunto já construído. Como foi concebido
+para aprendizado em lote, neste trabalho ele é usado em stream por meio de
+atualizações que acrescentam novas árvores ao conjunto a partir de pequenos
+lotes de dados, conforme estes se tornam disponíveis
+(Seção~\ref{sec:classif-stream}).
 
 \section{Sinais Observáveis e Resposta ao Drift}
 \label{sec:sinais}
@@ -399,7 +404,7 @@ Reunidos os elementos anteriores, torna-se possível articular o problema que
 motiva este trabalho. Conforme discutido, o tipo de drift que deveria orientar
 a escolha da estratégia é, em produção, uma característica latente: o sistema
 não observa diretamente se a mudança é abrupta ou gradual, real ou virtual.
-Diante disso, o que se observa são sinais indiretos, aproximações imperfeitas
+O que se observa são sinais indiretos, aproximações imperfeitas
 das características verdadeiras da mudança.
 
 Alguns desses sinais guardam relação razoavelmente direta com as dimensões do
@@ -433,7 +438,7 @@ detector, ainda que examinada experimentalmente em uma análise
 complementar. Diante desse limite, a orientação preliminar buscada como
 desdobramento exploratório concentra-se nas dimensões temporal e de
 severidade, únicas para as quais os sinais observáveis do detector adotado
-oferecem uma aproximação razoável, aspecto que fundamenta o desenho
+oferecem uma aproximação razoável, o que orienta o desenho
 experimental descrito na metodologia deste trabalho.
 \section{Trabalhos Relacionados}
 \label{sec:relacionados}

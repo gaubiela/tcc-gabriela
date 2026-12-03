@@ -131,9 +131,11 @@ pequena, mas consistente, sob drift abrupto de severidade alta
 (Tabela~\ref{tab:reset-vs-janela}). Não se
 observou uma vantagem de estratégias conservadoras sob severidade baixa no
 fatorial principal: o incremental foi pior que o reset também nesse nível.
-Sob drift virtual, ao contrário, o incremental foi a melhor estratégia nas
-severidades baixa e média, o que sugere que o efeito da severidade sobre a
-escolha da estratégia depende da natureza do drift.
+Sob drift virtual, ao contrário, o incremental teve a maior média nas
+severidades baixa e média, ainda que por margem pequena (0,894 contra 0,889
+da janela na baixa e 0,886 contra 0,885 na média), o que sugere, sem
+demonstrar, que o efeito da severidade sobre a escolha da estratégia pode
+depender da natureza do drift.
 
 \subsection{Classificador}
 
@@ -146,10 +148,10 @@ as árvores novas são minoria diante das árvores treinadas antes do drift, e
 a média das predições permanece dominada pelo conceito antigo. No Naive
 Bayes, as estatísticas acumuladas misturam as duas distribuições. Esse
 resultado reforça, em um desenho controlado, as observações de
-\citeonline{webb2016}, de que classificadores distintos respondem de formas
-distintas a um mesmo drift, e de \citeonline{barddal2016}, de que um mesmo
-mecanismo de adaptação produz ganhos distintos em classificadores
-distintos. Ressalva-se que esse resultado depende das configurações
+\citeonline{webb2016}, de que classificadores diferentes respondem de
+maneiras diferentes a um mesmo drift, e de \citeonline{barddal2016}, de que
+um mesmo mecanismo de adaptação produz ganhos desiguais conforme o
+classificador. Ressalva-se que esse resultado depende das configurações
 adotadas, em particular da proporção entre árvores novas e antigas no Random
 Forest, que não foram otimizadas.
 
@@ -237,9 +239,10 @@ Dados sintéticos simples: quatro atributos gaussianos independentes, classes
 equilibradas, fronteira linear, transições de duração fixa &
 Severidade e padrão temporal controlados por construção; duas naturezas de
 drift (real e virtual) &
-Que a ordenação das estratégias se mantenha em dados reais, com atributos
-correlacionados, desbalanço de classes ou transições de duração variável,
-como os conjuntos Insects, SEA e STAGGER usados por \citeonline{rocha2026} \\
+Que a ordenação das estratégias se mantenha em dados reais, como o conjunto
+Insects, ou em outros geradores de referência, como SEA e STAGGER, todos
+usados por \citeonline{rocha2026}, com atributos correlacionados,
+desbalanço de classes ou transições de duração variável \\
 \midrule
 Treino em um único bloco de 400 instâncias &
 Repetição com janelas de treino de quatro e oito blocos
@@ -323,4 +326,5 @@ Que os sinais tenham a mesma qualidade com severidade contínua e
 recorrências imperfeitas, nem que a orientação funcione como política em
 tempo real \\
 \end{longtable}
+\vspace{-1em}\fonte{Elaborada pela autora.}
 }

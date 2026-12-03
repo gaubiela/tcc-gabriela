@@ -6,7 +6,7 @@
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lrrrrrrr}
 \toprule
-Estratégia & Acion./bloco & Treinos & Reativações & \quad após alarme falso & Treino (s) & Recuperação (inst.) & Recuperou (\%) \\
+Estratégia & Acion./bloco & Treinos & Reativações & \shortstack{Reativações após\\falso alarme} & Treino (s) & \shortstack{Recuperação\\(inst.)} & \shortstack{Recuperou\\(\%)} \\
 \midrule
 Reset completo & 0,056 & 2,2 & 0,0 & 0,0 & 0,037 & 2.688 & 67,9 \\
 Janela deslizante & 0,249 & 9,7 & 0,0 & 0,0 & 0,160 & 659 & 100,0 \\
@@ -16,5 +16,6 @@ Sem retreinamento & 0,000 & 0,0 & 0,0 & 0,0 & 0,000 & 6.667 & 8,3 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\par\vspace{2pt}{\footnotesize Reativações após alarme falso: o candidato escolhido era o próprio modelo corrente, isto é, não houve mudança de modelo. Recuperação: instâncias após o fim da transição até a acurácia do bloco voltar a até 3 p.p. da acurácia pré-drift (censurada no fim do segmento).}
+\par\vspace{2pt}{\footnotesize Reativações após falso alarme: o candidato escolhido era o próprio modelo corrente, isto é, não houve mudança de modelo. Recuperação: instâncias após o fim da transição até a acurácia do bloco voltar a até 3 p.p. da acurácia pré-drift (censurada no fim do segmento).}
+\fonte{Elaborada pela autora.}
 \end{table}

@@ -8,7 +8,7 @@ principal investiga como a eficácia de diferentes estratégias de
 retreinamento varia em função do tipo, entendido como padrão temporal, da
 severidade do drift enfrentado e do classificador monitorado. A questão
 derivada investiga, de forma exploratória, se sinais observáveis do detector
-permitem esboçar uma orientação de escolha de estratégia aplicável a
+permitem esboçar uma orientação de escolha de estratégia aplicável à
 produção.
 
 Responder a essas questões exige conhecer, para cada observação, o tipo e a
@@ -16,27 +16,25 @@ severidade reais do drift enfrentado, informação que, em dados reais de
 produção, nunca está disponível, precisamente porque o tipo e a severidade
 verdadeiros são características latentes (Seção~\ref{sec:sinais}). Por isso,
 este trabalho adota uma abordagem experimental quantitativa, e não um estudo
-observacional sobre dados de produção: apenas um ambiente controlado, no
-qual o próprio pesquisador injeta o drift e, portanto, conhece o ground
-truth de tipo e severidade, permite isolar o efeito de cada uma dessas
-variáveis sobre a eficácia da estratégia, algo que um estudo observacional,
-limitado a inferir o tipo de drift de forma indireta, não permitiria fazer
-com o mesmo rigor causal.
+observacional sobre dados de produção. Apenas em um ambiente controlado o
+próprio pesquisador injeta o drift e, portanto, conhece o ground truth de
+tipo e severidade, o que permite isolar o efeito de cada uma dessas
+variáveis sobre a eficácia da estratégia. Um estudo observacional, limitado
+a inferir o tipo de drift de forma indireta, não ofereceria o mesmo rigor
+causal.
 
 Dentro da abordagem experimental, a escolha por um desenho fatorial
 (Seção~\ref{sec:fatorial}), em vez de comparações par a par entre
-estratégias, se justifica pela própria formulação da questão principal: como
-ela pergunta simultaneamente sobre a variação da eficácia em função de tipo,
-severidade e classificador, e sobre a interação conjunta entre essas três
-variáveis, um desenho fatorial completo é a forma mais direta de estimar tanto os
-efeitos principais quanto as interações entre os três fatores na mesma
+estratégias, decorre da própria formulação da questão principal, que
+pergunta ao mesmo tempo sobre o efeito do tipo, da severidade e do
+classificador e sobre as interações entre eles. Um desenho fatorial completo
+é a forma mais direta de estimar efeitos principais e interações na mesma
 bateria de execuções. O ambiente de stream, por sua vez, é o que possibilita
-testar a questão derivada: como
-o desdobramento exploratório depende da comparação entre sinais observáveis
-pelo detector, calculados de forma incremental sobre janelas sucessivas de
-uma stream, e o ground truth conhecido por injeção, um cenário de batch
-estático não permitiria gerar esses sinais da mesma forma como estariam
-disponíveis em produção real. A abordagem é, portanto, experimental e
+testar a questão derivada. O desdobramento exploratório compara sinais
+calculados pelo detector, de forma incremental, sobre janelas sucessivas de
+uma stream com o ground truth conhecido por injeção, e um cenário de batch
+estático não permitiria gerar esses sinais da forma como estariam
+disponíveis em produção. A abordagem é, portanto, experimental e
 quantitativa: um experimento fatorial controlado, executado sobre streams
 sintéticas nas quais tipo e severidade do drift são conhecidos por injeção
 (Seção~\ref{sec:severidade}), com o HDDDM mantido fixo como mecanismo de
@@ -52,6 +50,7 @@ de dados ao resultado por condição; a severidade real, conhecida por
 injeção, e a severidade observada, estimada pelo detector, convergem numa
 comparação que fundamenta a questão derivada.}
 \label{fig:fluxo_geral}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 \section{Geração da Stream Sintética}
@@ -129,6 +128,7 @@ esquemática: no padrão recorrente, a figura mostra apenas o afastamento e o
 retorno ao estado inicial, enquanto a sequência completa
 $P \to Q \to R \to P$ é descrita no texto.}
 \label{fig:padroes_temporais}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 Os padrões gradual e incremental compartilham a mesma média esperada ao
@@ -145,6 +145,7 @@ uma única distribuição normal cujo centro se desloca continuamente
 para severidade alta: o padrão gradual é uma mistura de $P$ e $Q$, enquanto o
 incremental é uma única distribuição que se desloca.}
 \label{fig:gradual_incremental}
+\fonte{Elaborada pela autora.}
 \end{figure}
 
 \section{Configuração do Detector e Sinais Observáveis}
@@ -157,11 +158,14 @@ como no método original \cite{ditzler2011}. Para o limiar adaptativo,
 adota-se a variante baseada no desvio-padrão das variações da distância,
 $\beta = \hat{\varepsilon} + \gamma\,\hat{\sigma}$, uma das duas
 variantes propostas pelos autores, com $\gamma = 2$, valor dentro da faixa
-por eles avaliada (de 0,5 a 2). Em ensaio preliminar, a outra variante,
-baseada na estatística $t$, cujo limiar se estreita à medida que o histórico
-de variações cresce, produziu uma taxa de falsos alarmes antes do drift
-maior (0,033 contra 0,020 por bloco) e detectou menos transições abruptas
-(73\% contra 90\%). Como o valor de $\gamma$ é uma escolha de projeto, a
+por eles avaliada (de 0,5 a 2). Em um ensaio preliminar, com streams
+geradas a partir de sementes distintas das do experimento, a outra variante, baseada na estatística $t$, cujo limiar se
+estreita à medida que o histórico de variações cresce, produziu mais falsos
+alarmes antes do drift (0,033 contra 0,020 por bloco) e detectou menos
+transições abruptas (73\% contra 90\%), embora tenha detectado um pouco
+mais de transições graduais e incrementais. A variante adotada foi
+preferida porque a resposta imediata às mudanças abruptas é a condição
+mais favorável às estratégias acionadas por detecção. Como o valor de $\gamma$ é uma escolha de projeto, a
 análise de sensibilidade (Seção~\ref{sec:analise_estatistica}) repete o
 experimento com $\gamma = 1{,}5$ e $\gamma = 2{,}5$. A severidade observada é expressa na mesma
 escala da Equação~\ref{eq:severidade}: como os atributos são independentes, o
@@ -185,6 +189,7 @@ pares de blocos de uma mesma distribuição, estimado apenas a partir de
 trechos estacionários das streams, sem uso do ground truth de severidade.
 
 \section{Classificadores e Adaptação a Stream}
+\label{sec:classif-stream}
 Os três classificadores descritos na Seção~\ref{sec:classificadores}
 permanecem, entre atualizações, congelados no estado em que foram
 treinados pela última vez; nenhum deles se atualiza continuamente por
@@ -233,12 +238,13 @@ variando apenas o procedimento técnico de ajuste de parâmetros:
   \item \textbf{Retreinamento incremental}: acionado quando o HDDDM sinaliza
   drift; atualiza os parâmetros do modelo corrente com a janela de instâncias
   mais recente, sem descartar o estado anterior.
-  \item \textbf{Reativação de modelos históricos}: acionado quando o HDDDM
-  sinaliza drift e o sinal de recorrência (Seção~\ref{sec:sinais}) indica
-  que a distribuição atual se aproxima de alguma armazenada no repositório
-  de modelos descartados. A cada acionamento, a distância de Hellinger entre
-  a distribuição atual e a de cada modelo do repositório é calculada, e o
-  modelo de menor distância é reativado; com o padrão recorrente de três
+  \item \textbf{Reativação de modelos históricos}: acionada quando o HDDDM
+  sinaliza drift. A cada acionamento, a distância de Hellinger entre a
+  distribuição atual e a de cada modelo do repositório de modelos
+  descartados é calculada; se o sinal de recorrência
+  (Seção~\ref{sec:sinais}) indica que a distribuição atual se aproxima de
+  alguma armazenada, o modelo de menor distância é reativado, e, caso
+  contrário, um novo modelo é treinado do zero; com o padrão recorrente de três
   estados adotado na geração da stream (Seção~\ref{sec:geracao_stream}), o
   repositório mantém ao menos dois candidatos simultâneos, o que torna essa
   seleção uma decisão não trivial.
@@ -295,6 +301,7 @@ incremental, reativação de modelos históricos, sem retreinamento
 \multicolumn{2}{r}{\textbf{Total de condições experimentais}} & \textbf{180} \\
 \bottomrule
 \end{tabular}
+\fonte{Elaborada pela autora.}
 \end{table}
 
 \section{Métricas de Avaliação}
@@ -346,7 +353,8 @@ streams. O eta ao quadrado parcial ($\eta^2_p$) é usado como medida de
 tamanho de efeito. Como a acurácia é limitada e a normalidade dos resíduos
 não é garantida, as estratégias são também comparadas por testes não
 paramétricos pareados, tomando cada stream como bloco: o teste de Friedman,
-seguido de testes de Wilcoxon par a par com correção de Holm.
+seguido de testes de Wilcoxon par a par com correção de Holm \cite{holm1979}, testes discutidos por \citeonline{demsar2006} para a
+comparação de classificadores em múltiplos conjuntos de dados.
 
 Como as estratégias reativas dependem das detecções do HDDDM, uma análise
 complementar separa o efeito da estratégia do efeito do detector: o reset
@@ -391,7 +399,7 @@ do desenho:
   principal, mas $p(y \mid X)$ e a proporção de classes permanecem
   constantes, e o conhecimento anterior à mudança continua válido.
   \item \textbf{Orçamento de retreinamentos}: a partir da análise de
-  sensibilidade, compara-se a janela deslizante e o reset completo em
+  sensibilidade, comparam-se a janela deslizante e o reset completo em
   configurações com taxas de acionamento semelhantes, de modo que a
     comparação não seja influenciada pelo número de retreinamentos.
   \item \textbf{Rótulos atrasados}: o fatorial é repetido com os rótulos do
